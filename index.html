@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EffizienzPlan</title>
+<style>
+/* VOICE  business, ruhig und sachlich, für Geschäftsführung und Technik im Mittelstand
+   IDEA   ein Auswertungsbericht zum eigenen Lastgang: Messkurve oben, Maßnahmenliste darunter
+   PICTURE eine Woche Viertelstundenwerte, Leerlauf und Lastspitzen markiert, Bestellkapazität gestrichelt
+   COLOUR weiß, Tinte #14161a, tiefes Petrol #0b5d63, Signalorange #e4572e für Spitzen; nachts #0d1416
+   TYPE   Georgia für Titel + Systemschrift für Text, keine externen Schriften (Datenschutz)
+   LAYOUT Titel quer oben, Kurve volle Breite darunter mit Kennzahlen; auf dem Handy gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e8eef0);--mute:light-dark(#4d555c,#a3b0b5);--teal:light-dark(#0b5d63,#4fb3ba);--tealbg:light-dark(#e3f0f0,#12292c);--acc:light-dark(#d2461f,#ff7a52);--rule:light-dark(#d9dee1,#26353a);--panel:light-dark(#f4f7f7,#111d20);--deep:light-dark(#0b5d63,#0f3a3e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.4vw,60px)}
+h2{font-size:clamp(28px,3.4vw,42px);margin-bottom:14px}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--teal)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.demo{background:var(--ink);color:var(--bg);font-size:13px;text-align:center;padding:7px 16px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none;margin-right:auto}
+.links{display:flex;gap:18px;flex-wrap:wrap}
+.links a{color:var(--ink);text-decoration:none;font-size:15px}
+.links a:hover{color:var(--teal)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:6px;background:var(--teal);color:light-dark(#fff,#071416);font:600 15px system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
+.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{border-bottom:1px solid var(--rule)}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.lead{font-size:18px;color:var(--mute);margin:16px 0 0}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.fig{position:relative;height:clamp(260px,34vw,380px);margin-top:28px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0;border-top:2px solid var(--ink);margin-top:8px}
+.kpi{padding:14px 18px 4px 0}
+.kpi b{display:block;font:400 clamp(26px,3vw,36px)/1.1 Georgia,serif;white-space:nowrap}
+.kpi.a b{color:var(--acc)}.kpi.t b{color:var(--teal)}
+.kpi span{color:var(--mute);font-size:14px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:28px;counter-reset:s}
+.step{border-top:2px solid var(--teal);padding-top:14px}
+.step i{font:normal 400 44px/1 Georgia,serif;color:var(--teal);display:block;margin-bottom:10px}
+.step p{color:var(--mute);font-size:15px}
+.check{background:var(--deep);color:#fff}
+.check h2,.check p{color:#fff}.check p{opacity:.88}
+.check .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:40px;align-items:center}
+.check ul{padding-left:20px;margin:12px 0 0}.check li{margin-bottom:6px}
+.slot{background:#fff;color:#14161a;border-radius:10px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.slot .bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#eef2f3;border-bottom:1px solid #d9dee1;font-size:13px;color:#4d555c}
+.slot .bar i{width:10px;height:10px;border-radius:50%;background:#c9d1d4}
+.slot .body{padding:28px;min-height:300px;display:grid;place-items:center;text-align:center}
+.drop{border:2px dashed #9fb7ba;border-radius:8px;padding:28px 20px;width:100%}
+.drop strong{display:block;font-size:18px;margin-bottom:6px}
+.drop p{color:#4d555c;margin:0 auto 8px;opacity:1}
+.tag{display:inline-block;background:#fff1e6;color:#9a3412;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;margin-top:8px}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+.case{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:22px;display:flex;flex-direction:column}
+.case .who{display:flex;gap:12px;align-items:center;margin:14px 0 12px;padding-top:14px;border-top:1px solid var(--rule)}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tealbg);color:var(--teal);font-weight:700}
+.case small{color:var(--mute);font-size:14px;line-height:1.4}
+.case .win{margin-top:auto;font-weight:600;color:var(--teal);font-size:15px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:0 40px;margin-top:20px}
+.feat div{padding:16px 0;border-top:1px solid var(--rule)}
+.feat b{display:block;margin-bottom:4px}
+.feat span{color:var(--mute);font-size:15px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--mute);border-bottom:2px solid var(--ink);padding:10px 12px 8px 0}
+td{border-bottom:1px solid var(--rule);padding:12px 12px 12px 0;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.amo{font-weight:600}
+.area{display:inline-block;font-size:13px;color:var(--teal);background:var(--tealbg);border-radius:4px;padding:1px 7px;margin-top:3px}
+.packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:24px}
+.pack{border:1px solid var(--rule);border-radius:10px;padding:26px;display:flex;flex-direction:column}
+.pack.plus{border:2px solid var(--teal)}
+.pack ul{padding-left:20px;margin:10px 0 18px;flex:1}.pack li{margin-bottom:6px}
+.pack .price{color:var(--mute);font-size:15px;margin-bottom:14px}
+.free{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+.free div{background:var(--panel);border-radius:8px;padding:18px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:24px}
+.team{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;margin-top:24px}
+.mem .ph{aspect-ratio:1;border-radius:10px;background:var(--tealbg);display:grid;place-items:center;font:400 40px Georgia,serif;color:var(--teal);margin-bottom:12px}
+.mem b{display:block}.mem span{color:var(--mute);font-size:14px;line-height:1.4;display:block}
+form{display:grid;gap:14px}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}
+input,textarea,select{font:16px system-ui,sans-serif;padding:11px 12px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:110px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}
+.chk input{width:20px;height:20px;flex:none;margin-top:2px}
+.msg{font-size:14px;padding:10px 12px;border-radius:6px;background:var(--tealbg);color:var(--teal);display:none}
+.msg.on{display:block}
+footer{background:var(--ink);color:var(--bg)}
+footer a{color:var(--bg)}
+footer .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+footer h3{font-size:18px}
+footer p,footer li{font-size:14px;opacity:.85}
+footer ul{list-style:none;padding:0;margin:0}
+.legal{border-top:1px solid var(--rule)}
+.legal .split p{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.hero .top,.check .grid,.split{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.cases{grid-template-columns:minmax(0,1fr)}.team{grid-template-columns:repeat(3,minmax(0,1fr))}.links{display:none}}
+@media(max-width:600px){.steps,.packs,.free,footer .cols{grid-template-columns:minmax(0,1fr)}.team{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:240px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:first-child{display:block;text-align:left}.stack td:first-child::before{content:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#lg .ln{animation:none!important}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="demo">Demo-Webseite eines Studienprojekts an der Hochschule Weihenstephan-Triesdorf. Es werden keine echten Leistungen angeboten.</div>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--teal)"/><path d="M5 19h3l2-8 3 12 3-15 2 11h5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>EffizienzPlan</a>
+  <div class="links"><a href="#ablauf">So funktioniert's</a><a href="#fuer-wen">Für wen</a><a href="#funktionen">Funktionen</a><a href="#pakete">Pakete</a><a href="#team">Team</a><a href="#kontakt">Kontakt</a></div>
+  <a class="btn" href="#check">Lastgang-Check</a>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Vom Lastgang zum Investitionsplan</h1>
+      <p class="lead">EffizienzPlan wertet den Lastgang und die Energierechnungen Ihres Betriebs aus und zeigt, welche Investitionen sich lohnen und wie sie gefördert werden. Ohne neue Zähler und ohne eigenes Energiepersonal.</p>
+    </div>
+    <div>
+      <p style="color:var(--mute)">Für KMU ab 100.000 kWh Stromverbrauch im Jahr. Der Lastgang liegt dort schon beim Netzbetreiber vor.</p>
+      <div class="ctas"><a class="btn" href="#check">Kostenlosen Lastgang-Check starten</a><a class="btn ghost" href="#ablauf">So funktioniert's</a></div>
+    </div>
+  </div>
+  <div class="fig" id="lgbox"><svg id="lg" role="img" aria-label="Lastgang einer Woche in Viertelstundenwerten mit markiertem Leerlauf und Lastspitzen"></svg></div>
+  <div class="kpis">
+    <div class="kpi a"><b>12.800 €</b><span>kosten die Lastspitzen im Jahr</span></div>
+    <div class="kpi t"><b>31.400 €</b><span>kostet Strom im Leerlauf nachts und am Wochenende</span></div>
+    <div class="kpi"><b>700 kW</b><span>wäre die günstigste Bestellkapazität ab 2029</span></div>
+  </div>
+  <p class="note">Beispielauswertung eines fiktiven Kunststoffbetriebs mit 2,3 GWh Jahresverbrauch.</p>
+</div></header>
+
+<section class="band" id="ablauf"><div class="wrap">
+  <h2>In vier Schritten zur Entscheidungsvorlage</h2>
+  <p>Bedienen kann EffizienzPlan die Person, die im Betrieb für Technik und Energie zuständig ist. Energiefachwissen braucht sie dafür nicht. Am Ende hat die Geschäftsführung eine Vorlage, auf deren Grundlage sie entscheiden kann.</p>
+  <div class="steps">
+    <div class="step"><i>1</i><h3>Fragen zum Betrieb</h3><p>Acht kurze Fragen, zum Beispiel zu Beleuchtung, Druckluft und Heizung. Jede Antwort schließt Maßnahmen ein oder aus.</p></div>
+    <div class="step"><i>2</i><h3>Daten hochladen</h3><p>Lastgang als CSV-Datei, dazu Energierechnungen und Typenschilder. Die KI liest die Werte aus, Sie bestätigen sie.</p></div>
+    <div class="step"><i>3</i><h3>Maßnahmen bewerten</h3><p>Standardmaßnahmen von LED bis Photovoltaik und Maßnahmen an Ihren Maschinen, jeweils mit Investition, Einsparung und Förderung.</p></div>
+    <div class="step"><i>4</i><h3>Investitionsplan</h3><p>Nach Wirtschaftlichkeit sortiert und als PDF exportierbar. Für Pflichtunternehmen auch als Umsetzungsplan.</p></div>
+  </div>
+</div></section>
+
+<section class="band check" id="check"><div class="wrap grid">
+  <div>
+    <h2>Kostenloser Lastgang-Check</h2>
+    <p>Laden Sie Ihren Lastgang hoch, geben Sie Betriebszeiten und Strompreis an und sehen Sie sofort, was Leerlauf und Lastspitzen Ihren Betrieb im Jahr kosten.</p>
+    <ul><li>Ergebnis in Euro pro Jahr</li><li>Bericht für die Geschäftsführung per E-Mail</li><li>Danach mit einem Klick in den Probemonat: 30 Tage, ohne Zahlungsdaten, endet ohne Kündigung</li></ul>
+  </div>
+  <!-- PROTOTYP: Hier wird der Lastgang-Check des Prototyps eingebunden (z. B. per iframe oder Link). Den Inhalt von .body ersetzen. -->
+  <div class="slot" id="prototyp">
+    <div class="bar"><i></i><i></i><i></i><span style="margin-left:8px">EffizienzPlan · Lastgang-Check</span></div>
+    <div class="body"><div class="drop">
+      <strong>Lastgang-Datei hier ablegen</strong>
+      <p>CSV mit Viertelstundenwerten, wie Sie sie vom Netzbetreiber erhalten</p>
+      <span class="tag">Prototyp wird hier eingebunden</span>
+    </div></div>
+  </div>
+</div></section>
+
+<section class="band" id="fuer-wen"><div class="wrap">
+  <h2>Für Betriebe, die Energiekosten senken wollen</h2>
+  <p>EffizienzPlan richtet sich an kleine und mittlere Unternehmen, deren Energiekosten über 5 % des Umsatzes liegen, vor allem ab 50 Beschäftigten mit eigener technischer Leitung.</p>
+  <div class="cases">
+    <div class="case"><h3>Eine Investition steht an</h3><p>Wirtschaftlichkeit und Förderung sind unklar, eine eigene Energiemanagerstelle ist nicht finanzierbar.</p>
+      <div class="who"><span class="av">TK</span><small><b>Thomas K.</b>, Geschäftsführer, und <b>Markus R.</b>, Leiter Technik. Kunststoffverarbeiter in Niederbayern, 60 Beschäftigte</small></div>
+      <p class="win">Investitionsplan mit Förderung und Amortisation</p></div>
+    <div class="case"><h3>Großkunden fragen nach CO₂</h3><p>Fragebögen der Automobilhersteller kosten Zeit, eine CO₂-Bilanz gibt es noch nicht.</p>
+      <div class="who"><span class="av">SM</span><small><b>Sandra M.</b>, Geschäftsführerin. Lohnlackiererei in der Oberpfalz, Zulieferer, 55 Beschäftigte</small></div>
+      <p class="win">CO₂-Auskunft nach Scope 1 und 2, CO₂-Einsparung je Maßnahme</p></div>
+    <div class="case"><h3>Schon viel getan, Kosten bleiben hoch</h3><p>LED und Kälteanlage sind erneuert. Was hat es gebracht, und was ist mit der Bestellkapazität ab 2029?</p>
+      <div class="who"><span class="av">SW</span><small><b>Stefan W.</b>, Inhaber. Bäckerei mit zehn Filialen in Schwaben, 85 Beschäftigte</small></div>
+      <p class="win">Lastganganalyse und Erfolgskontrolle ohne neue Investition</p></div>
+  </div>
+  <p class="note">Die Personen sind fiktive Beispiele, keine Kundenstimmen.</p>
+</div></section>
+
+<section class="band" id="funktionen" style="background:var(--panel)"><div class="wrap">
+  <h2>Was die Software kann</h2>
+  <div class="feat">
+    <div><b>Datenerfassung</b><span>CSV-Upload und geführter Fragedialog. Die KI liest Rechnungen und Typenschilder aus, Sie bestätigen jeden Wert.</span></div>
+    <div><b>Lastganganalyse</b><span>Lastspitzen, Grundlast und die günstigste Bestellkapazität nach der Netzentgeltreform ab 2029.</span></div>
+    <div><b>Verbrauchsaufteilung</b><span>Schätzung, wofür der Strom verbraucht wird, aus Leistung und Betriebsstunden je Anlage.</span></div>
+    <div><b>Investitionsplan</b><span>Kapitalwert nach DIN EN 17463, Amortisation und mögliche Förderung je Maßnahme, mit Entscheidungsvorlage.</span></div>
+    <div><b>Markt- und Förderupdate</b><span>Neuberechnung, wenn sich Energiepreise, Netzentgelte oder Förderprogramme ändern, mit Hinweis an Sie.</span></div>
+    <div><b>Erfolgskontrolle</b><span>Lastgang vor und nach einer Maßnahme im Vergleich: Was die Maßnahme tatsächlich spart.</span></div>
+    <div><b>CO₂-Auskunft</b><span>Emissionen nach Scope 1 und 2 im Format, das Großkunden anfragen.</span></div>
+    <div><b>Umsetzungsplan</b><span>Für Pflichtunternehmen als Export, gegliedert nach den Bereichen der DIN EN 16247.</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+  <h2>So sieht ein Investitionsplan aus</h2>
+  <p>Jede Maßnahme mit Investition, jährlicher Einsparung und passendem Förderprogramm, sortiert nach Amortisation. Die Zahlen stammen aus festen Rechenregeln, nicht aus der KI.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Maßnahme</th><th class="n">Investition</th><th class="n">Einsparung pro Jahr</th><th>Mögliche Förderung</th><th class="n">Amortisation</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="note">Beispielwerte für den fiktiven Kunststoffbetrieb aus der Auswertung oben. Amortisation ohne Förderung gerechnet.</p>
+</div></section>
+
+<section class="band" id="pakete" style="background:var(--panel)"><div class="wrap">
+  <h2>Zwei Pakete, eine Software</h2>
+  <p>Beide Pakete enthalten alle Funktionen. Sie unterscheiden sich nur in der persönlichen Begleitung. Der Preis richtet sich nach Ihrem Energieverbrauch, die Laufzeit beträgt ein Jahr.</p>
+  <div class="packs">
+    <div class="pack"><h3>Basis</h3><p class="price">Monatliche Gebühr nach Verbrauchsstufe</p>
+      <ul><li>Kundenportal mit Dashboards</li><li>Investitionsplan mit Förderung</li><li>Markt- und Förderupdate</li><li>Erfolgskontrolle und CO₂-Auskunft</li><li>Export als Umsetzungsplan</li></ul>
+      <a class="btn ghost" href="#kontakt">Angebot anfragen</a></div>
+    <div class="pack plus"><h3>Plus</h3><p class="price">Basis und persönliche Begleitung</p>
+      <ul><li>Alles aus Basis</li><li>Energiemanager (IHK) prüft Ihre Daten</li><li>Prüfung und Freigabe des Investitionsplans</li><li>Jährliches Gespräch zu Ergebnissen</li><li>Einordnung neuer Fördermöglichkeiten</li></ul>
+      <a class="btn" href="#kontakt">Angebot anfragen</a></div>
+  </div>
+  <div class="free">
+    <div><b>Lastgang-Check</b><br><span style="color:var(--mute);font-size:15px">Kostenlos, Ergebnis sofort</span></div>
+    <div><b>Probemonat</b><br><span style="color:var(--mute);font-size:15px">30 Tage kostenlos ansehen, endet ohne Kündigung</span></div>
+    <div><b>Partnerzugang</b><br><span style="color:var(--mute);font-size:15px">Kostenlos für Energieauditoren</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="auditoren"><div class="wrap split">
+  <div>
+    <h2>Für Energieauditoren</h2>
+    <p>Über den kostenlosen Partnerzugang tragen Sie Ihre Auditmaßnahmen direkt beim Kunden ein. Die Bereiche folgen der DIN EN 16247, Sie müssen also nichts umsortieren. Daraus entsteht der Umsetzungsplan, der jedes Jahr fortgeschrieben wird.</p>
+    <a class="btn ghost" href="#kontakt">Partner werden</a>
+  </div>
+  <div class="panel">
+    <h3>Worauf Sie sich verlassen können</h3>
+    <p>Alle Zahlen kommen aus festen, nachvollziehbaren Rechenregeln. Die KI liest nur Belege aus und entwirft Texte. Jeder Wert und jeder Text wird freigegeben, KI-Entwürfe sind gekennzeichnet.</p>
+    <p style="margin:0">Keine Provisionen aus Energielieferverträgen, deshalb neutrale Empfehlungen. Datenschutz nach DSGVO von Beginn an.</p>
+  </div>
+</div></section>
+
+<section class="band" id="team" style="background:var(--panel)"><div class="wrap">
+  <h2>Das Team</h2>
+  <p>Fünf Gründer aus dem Masterstudiengang Business Management und Entrepreneurship Erneuerbare Energien an der Hochschule Weihenstephan-Triesdorf.</p>
+  <div class="team" id="teamgrid"></div>
+</div></section>
+
+<section class="band" id="kontakt"><div class="wrap split">
+  <div>
+    <h2>Kontakt</h2>
+    <p>Fragen zu EffizienzPlan, Interesse an der Pilotphase oder an einer Partnerschaft? Schreiben Sie uns.</p>
+    <form id="fk" novalidate>
+      <label for="k-name">Name<input id="k-name" name="name" autocomplete="name" required></label>
+      <label for="k-firma">Unternehmen<input id="k-firma" name="firma" autocomplete="organization"></label>
+      <label for="k-mail">E-Mail<input id="k-mail" name="mail" type="email" autocomplete="email" required></label>
+      <label for="k-anliegen">Anliegen<select id="k-anliegen" name="anliegen"><option>Allgemeine Frage</option><option>Angebot Basis oder Plus</option><option>Pilotphase</option><option>Partnerzugang für Auditoren</option></select></label>
+      <label for="k-text">Nachricht<textarea id="k-text" name="text"></textarea></label>
+      <button class="btn" type="submit">Nachricht senden</button>
+      <p class="msg" id="fk-msg" role="status"></p>
+    </form>
+  </div>
+  <div>
+    <div class="panel" id="newsletter">
+      <h3>Newsletter</h3>
+      <p>Neue Förderprogramme, die Netzentgeltreform 2029 und Praxisbeispiele, etwa einmal im Monat.</p>
+      <form id="fn" novalidate>
+        <label for="n-mail">E-Mail<input id="n-mail" name="mail" type="email" autocomplete="email" required></label>
+        <label class="chk" for="n-ok"><input id="n-ok" type="checkbox" required><span>Ich möchte den Newsletter erhalten und habe die Datenschutzhinweise gelesen. Die Anmeldung bestätige ich per E-Mail (Double-Opt-in).</span></label>
+        <button class="btn" type="submit">Anmelden</button>
+        <p class="msg" id="fn-msg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</div></section>
+
+<section class="band legal" id="impressum"><div class="wrap split">
+  <div>
+    <h3>Impressum</h3>
+    <p>EffizienzPlan GmbH (in Gründung)<br>Musterstraße 1<br>12345 Musterstadt</p>
+    <p>Vertreten durch den Geschäftsführer Benjamin Gründler<br>Registereintrag: noch nicht eingetragen<br>Kontakt: in der Demo noch nicht eingerichtet</p>
+    <p>Die Anschrift ist ein Platzhalter für die Demo. Die GmbH ist noch nicht gegründet.</p>
+  </div>
+  <div id="datenschutz">
+    <h3>Datenschutz</h3>
+    <p>Kontakt- und Newsletterformular sind noch nicht verbunden. Was Sie dort eingeben, wird weder gespeichert noch versendet. Die Seite selbst setzt keine Cookies und lädt keine Schriften oder Skripte von anderen Anbietern.</p>
+    <p>Beim Aufruf verarbeitet der Anbieter, auf dessen Servern die Seite liegt, technisch notwendige Daten wie Ihre IP-Adresse.</p>
+    <p>Dies ist ein Demo-Text. Vor einem echten Betrieb wird er durch eine vollständige Datenschutzerklärung ersetzt.</p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap cols">
+  <div><h3>EffizienzPlan</h3><p>Vom Lastgang zum Investitionsplan mit passenden Förderprogrammen. Für kleine und mittlere Unternehmen in Bayern und ganz Deutschland.</p></div>
+  <div><h3>Seiten</h3><ul><li><a href="#check">Lastgang-Check</a></li><li><a href="#pakete">Pakete</a></li><li><a href="#auditoren">Für Auditoren</a></li><li><a href="#team">Team</a></li></ul></div>
+  <div><h3>Rechtliches</h3><ul><li><a href="#impressum">Impressum</a></li><li><a href="#datenschutz">Datenschutz</a></li></ul><p style="margin-top:12px">Studienprojekt, Hochschule Weihenstephan-Triesdorf, 2026</p></div>
+</div></footer>
+
+<script>
+{
+const plan=[
+  ['Anlagen in betriebsfreien Zeiten abschalten','Lastmanagement',0,9800,'keine Investition nötig'],
+  ['Lastspitzen durch zeitversetztes Einschalten senken','Lastmanagement',1500,7200,'keine Investition nötig'],
+  ['Druckluft: Leckagen beseitigen','Prozesse',2500,6400,'EEW Modul 1 (Ortungsgerät)'],
+  ['LED-Leuchten mit Präsenz- und Tageslichtsteuerung','Gebäude',38000,11500,'keine EEW-Förderung'],
+  ['Hocheffiziente Motoren mit Frequenzumrichter','Prozesse',24000,5900,'EEW Modul 1'],
+  ['Photovoltaik für den Eigenverbrauch, 300 kWp','Eigenerzeugung',270000,48000,'Kredit KfW 270']
+];
+const eur=v=>v.toLocaleString('de-DE')+' €';
+document.getElementById('rows').innerHTML=plan.map(([m,a,i,e,f])=>{
+  const am=i===0?'sofort':(i/e<1?'unter 1 Jahr':(i/e).toLocaleString('de-DE',{maximumFractionDigits:1})+' Jahre');
+  return `<tr><td>${m}<br><span class="area">${a}</span></td><td class="n">${eur(i)}</td><td class="n">${eur(e)}</td><td>${f}</td><td class="n amo">${am}</td></tr>`}).join('');
+
+const team=[
+  ['Benjamin Gründler','Geschäftsführung und Organisation','Strategie, Organisation, Kooperationen'],
+  ['Philip Schleich','Entwicklung und IT','Software, Infrastruktur, Datenschutz'],
+  ['Torben Degner','Energiemanagement','Berechnungen, Förderprogramme, Beratung'],
+  ['Bakr Fadili','Vertrieb und Marketing','Kundengewinnung, Kundenbetreuung'],
+  ['Özgür Candan','Finanzen und Controlling','Finanzplanung, Buchhaltung, Personal']
+];
+document.getElementById('teamgrid').innerHTML=team.map(([n,r,t])=>{
+  const ini=n.split(' ').map(w=>w[0]).join('');
+  return `<div class="mem"><div class="ph" aria-hidden="true">${ini}</div><b>${n}</b><span>${r}</span><span>${t}</span></div>`}).join('');
+
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const pts=[];
+for(let d=0;d<7;d++)for(let q=0;q<96;q++){
+  const h=q/4,wd=d<5;let v;
+  if(wd&&h>=6&&h<22){v=560+70*Math.sin((h-6)/16*Math.PI)+rnd()*60-30;if(h<6.5||h>=21.5)v-=180}
+  else v=(wd?185:150)+rnd()*24-12;
+  pts.push(v)}
+const spikes=[[1*96+29,940],[3*96+54,905],[4*96+26,880]];
+for(const [i,v] of spikes)pts[i]=v;
+const s=document.getElementById('lg');
+const days=['Mo','Di','Mi','Do','Fr','Sa','So'];
+let first=true;
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const L=W<520?44:70,R=8,T=26,B=26,max=1000,n=pts.length;
+  const x=i=>L+(W-L-R)*i/(n-1),y=v=>T+(H-T-B)*(1-v/max);
+  let line='';pts.forEach((v,i)=>{line+=(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)});
+  const area=line+`L${x(n-1)} ${y(0)}L${x(0)} ${y(0)}Z`;
+  let g='';
+  for(const t of [0,500,1000]){g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${W<520?t:t.toLocaleString('de-DE')+' kW'}</text>`}
+  days.forEach((d,k)=>{const cx=x(k*96+48);g+=`<text x="${cx}" y="${H-6}" text-anchor="middle">${d}</text>`;if(k)g+=`<line x1="${x(k*96)}" x2="${x(k*96)}" y1="${T}" y2="${y(0)}" stroke="var(--rule)" stroke-dasharray="2 4"/>`});
+  g+=`<rect x="${L}" y="${y(200)}" width="${W-L-R}" height="${y(0)-y(200)}" fill="var(--tealbg)"/>`;
+  g+=`<path d="${area}" fill="color-mix(in srgb,var(--teal) 16%,transparent)"/>`;
+  g+=`<path class="ln" d="${line}" fill="none" stroke="var(--teal)" stroke-width="1.6" stroke-linejoin="round"/>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(700)}" y2="${y(700)}" stroke="var(--ink)" stroke-width="1.3" stroke-dasharray="6 5"/>`;
+  g+=`<text x="${W-R-4}" y="${y(700)-8}" text-anchor="end" style="fill:var(--ink)">${W<520?'Bestellkapazität':'Bestellkapazität ab 2029: 700 kW'}</text>`;
+  g+=`<text x="${W-R-4}" y="${y(200)-8}" text-anchor="end" style="fill:var(--teal)">${W<520?'Leerlauf':'Leerlauf nachts und am Wochenende'}</text>`;
+  for(const [i,v] of spikes)g+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/>`;
+  g+=`<text x="${x(spikes[0][0])+10}" y="${y(940)+4}" style="fill:var(--acc);font-weight:600">Lastspitze 940 kW</text>`;
+  s.innerHTML=g;
+  const ln=s.querySelector('.ln');
+  if(first&&ln.getTotalLength&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const len=ln.getTotalLength();ln.style.setProperty('--len',len);ln.style.strokeDasharray=len;ln.style.animation='draw 1.8s ease-out forwards'}
+  first=false};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+const hook=(fid,mid,check,okText)=>{
+  const f=document.getElementById(fid),m=document.getElementById(mid);
+  f.addEventListener('submit',e=>{e.preventDefault();const err=check(f);m.textContent=err||okText;m.classList.add('on')})};
+const mailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+hook('fk','fk-msg',f=>!f.elements.name.value.trim()?'Bitte geben Sie Ihren Namen an.':!mailOk(f.elements.mail.value)?'Bitte geben Sie eine gültige E-Mail-Adresse an.':'','Demo: Das Formular ist noch nicht verbunden, die Nachricht wurde nicht gesendet.');
+hook('fn','fn-msg',f=>!mailOk(f.elements.mail.value)?'Bitte geben Sie eine gültige E-Mail-Adresse an.':!document.getElementById('n-ok').checked?'Bitte bestätigen Sie die Einwilligung.':'','Demo: Die Anmeldung ist noch nicht verbunden, es wurde keine E-Mail verschickt.');
+}
+</script>
+</body>
+</html>
