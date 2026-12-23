@@ -31,6 +31,8 @@ nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px m
 .links{display:flex;gap:18px;flex-wrap:wrap}
 .links a{color:var(--ink);text-decoration:none;font-size:15px}
 .links a:hover{color:var(--teal)}
+.login{color:var(--ink);text-decoration:none;font-size:15px;font-weight:600}.login:hover{color:var(--teal)}
+@media(max-width:480px){.login{display:none}}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:6px;background:var(--teal);color:light-dark(#fff,#071416);font:600 15px system-ui,sans-serif;text-decoration:none;border:0;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--teal);box-shadow:inset 0 0 0 1.5px var(--teal)}
 .btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -59,6 +61,10 @@ svg text{font:13px system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stro
 .slot .bar{display:flex;gap:6px;align-items:center;padding:10px 14px;background:#eef2f3;border-bottom:1px solid #d9dee1;font-size:13px;color:#4d555c}
 .slot .bar i{width:10px;height:10px;border-radius:50%;background:#c9d1d4}
 .slot .body{padding:28px;min-height:300px;display:grid;place-items:center;text-align:center}
+#prototyp .body{padding:0;min-height:0;display:block;place-items:normal;text-align:left}
+#prototyp p{color:var(--t,#14191a);opacity:1}#prototyp .epc-klein{color:var(--n)}#prototyp .epc-summe{color:var(--p)}
+#prototyp label{display:revert;gap:0}#prototyp input[type=checkbox],#prototyp input[type=radio]{width:auto;padding:0}
+#prototyp svg text{fill:#4f5b5c;stroke:#fff}
 .drop{border:2px dashed #9fb7ba;border-radius:8px;padding:28px 20px;width:100%}
 .drop strong{display:block;font-size:18px;margin-bottom:6px}
 .drop p{color:#4d555c;margin:0 auto 8px;opacity:1}
@@ -121,6 +127,7 @@ footer ul{list-style:none;padding:0;margin:0}
 <nav><div class="wrap">
   <a class="logo" href="#top"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="var(--teal)"/><path d="M5 19h3l2-8 3 12 3-15 2 11h5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>EffizienzPlan</a>
   <div class="links"><a href="#ablauf">So funktioniert's</a><a href="#fuer-wen">Für wen</a><a href="#funktionen">Funktionen</a><a href="#pakete">Pakete</a><a href="#team">Team</a><a href="#kontakt">Kontakt</a></div>
+  <a class="login" href="https://effizienzplan.lovable.app/#/anmelden">Anmelden</a>
   <a class="btn" href="#check">Lastgang-Check</a>
 </div></nav>
 
@@ -161,15 +168,12 @@ footer ul{list-style:none;padding:0;margin:0}
     <p>Laden Sie Ihren Lastgang hoch, geben Sie Betriebszeiten und Strompreis an und sehen Sie sofort, was Leerlauf und Lastspitzen Ihren Betrieb im Jahr kosten.</p>
     <ul><li>Ergebnis in Euro pro Jahr</li><li>Bericht für die Geschäftsführung per E-Mail</li><li>Danach mit einem Klick in den Probemonat: 30 Tage, ohne Zahlungsdaten, endet ohne Kündigung</li></ul>
   </div>
-  <!-- PROTOTYP: Hier wird der Lastgang-Check des Prototyps eingebunden (z. B. per iframe oder Link). Den Inhalt von .body ersetzen. -->
+  <!-- PROTOTYP: Lastgang-Check des Prototyps (lastgang-check.js), rechnet mit dem Backend des Prototyps -->
   <div class="slot" id="prototyp">
     <div class="bar"><i></i><i></i><i></i><span style="margin-left:8px">EffizienzPlan · Lastgang-Check</span></div>
-    <div class="body"><div class="drop">
-      <strong>Lastgang-Datei hier ablegen</strong>
-      <p>CSV mit Viertelstundenwerten, wie Sie sie vom Netzbetreiber erhalten</p>
-      <span class="tag">Prototyp wird hier eingebunden</span>
-    </div></div>
+    <div class="body"><div id="effizienzplan-check" data-api="https://qipvqmcvsluzgcqsqdcd.supabase.co/functions/v1/api" data-schluessel="sb_publishable_hU-RGw49E33b7-18dBBP-Q_vFPKgfNE" data-app="https://effizienzplan.lovable.app"></div></div>
   </div>
+  <script src="lastgang-check.js" defer></script>
 </div></section>
 
 <section class="band" id="fuer-wen"><div class="wrap">
@@ -226,7 +230,7 @@ footer ul{list-style:none;padding:0;margin:0}
   </div>
   <div class="free">
     <div><b>Lastgang-Check</b><br><span style="color:var(--mute);font-size:15px">Kostenlos, Ergebnis sofort</span></div>
-    <div><b>Probemonat</b><br><span style="color:var(--mute);font-size:15px">30 Tage kostenlos ansehen, endet ohne Kündigung</span></div>
+    <div><b>Probemonat</b><br><span style="color:var(--mute);font-size:15px">30 Tage kostenlos ansehen, endet ohne Kündigung</span><br><a href="https://effizienzplan.lovable.app/#/registrieren">Probemonat starten</a></div>
     <div><b>Partnerzugang</b><br><span style="color:var(--mute);font-size:15px">Kostenlos für Energieauditoren</span></div>
   </div>
 </div></section>
@@ -295,7 +299,7 @@ footer ul{list-style:none;padding:0;margin:0}
 
 <footer class="band"><div class="wrap cols">
   <div><h3>EffizienzPlan</h3><p>Vom Lastgang zum Investitionsplan mit passenden Förderprogrammen. Für kleine und mittlere Unternehmen in Bayern und ganz Deutschland.</p></div>
-  <div><h3>Seiten</h3><ul><li><a href="#check">Lastgang-Check</a></li><li><a href="#pakete">Pakete</a></li><li><a href="#auditoren">Für Auditoren</a></li><li><a href="#team">Team</a></li></ul></div>
+  <div><h3>Seiten</h3><ul><li><a href="#check">Lastgang-Check</a></li><li><a href="#pakete">Pakete</a></li><li><a href="#auditoren">Für Auditoren</a></li><li><a href="#team">Team</a></li><li><a href="https://effizienzplan.lovable.app/#/anmelden">Anmelden</a></li></ul></div>
   <div><h3>Rechtliches</h3><ul><li><a href="#impressum">Impressum</a></li><li><a href="#datenschutz">Datenschutz</a></li></ul><p style="margin-top:12px">Studienprojekt, Hochschule Weihenstephan-Triesdorf, 2026</p></div>
 </div></footer>
 
